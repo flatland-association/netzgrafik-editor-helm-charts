@@ -70,15 +70,17 @@ helm upgrade nge -f values.yaml -f secret-values.yaml .
 
 By default the backend chart renders the secret `netzgrafikeditor-db-auth` from `NETZGRAFIKEDITOR_DB_USER`,
 `NETZGRAFIKEDITOR_DB_PASSWORD` and `NETZGRAFIKEDITOR_DB_URL` in `secret-values.yaml`. To create that secret yourself
-(by hand, by External Secrets Operator, ...), switch the rendering off and leave the three values out:
+(by hand, by External Secrets Operator, ...), name it in `existingSecret` (as in Bitnami charts) and leave the three
+values out; the chart then renders no secret:
 
 ```yaml
 netzgrafik-editor-backend:
-  dbAuthSecret:
-    create: false
+  existingSecret: netzgrafikeditor-db-auth
 ```
 
-The secret must then exist in the release's namespace before the backend starts, with the same name and keys:
+The chart doesn't read the secret itself: the backend gets the variables through the `secretKeyRef`s in `extraEnv`,
+so they must name the same secret. It must exist in the release's namespace before the backend starts, with the same
+keys:
 
 ```shell
 kubectl -n ${namespace} create secret generic netzgrafikeditor-db-auth \
@@ -87,7 +89,7 @@ kubectl -n ${namespace} create secret generic netzgrafikeditor-db-auth \
   --from-file=NETZGRAFIKEDITOR_DB_PASSWORD=<file with the password>
 ```
 
-Switching an existing release from `create: true` to `false` makes `helm upgrade` delete the rendered secret: create
+Setting `existingSecret` on an existing release makes `helm upgrade` delete the rendered secret: create
 your own one right after the upgrade, or keep the old one with `kubectl annotate secret netzgrafikeditor-db-auth
 helm.sh/resource-policy=keep` before it.
 
