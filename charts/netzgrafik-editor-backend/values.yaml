@@ -101,6 +101,11 @@ tolerations: [ ]
 affinity: { }
 
 applicationYaml: configs/application.yaml
+
+# Render the `netzgrafikeditor-db-auth` secret from NETZGRAFIKEDITOR_DB_USER/_PASSWORD/_URL.
+# Set to false when the secret is created outside the chart (by hand, External Secrets Operator, ...).
+dbAuthSecret:
+  create: true
   
 extraEnv:
   - name: JAVA_TOOL_OPTIONS
