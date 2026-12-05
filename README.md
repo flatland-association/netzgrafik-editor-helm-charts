@@ -66,6 +66,33 @@ helm upgrade nge -f values.yaml -f secret-values.yaml .
 > A container using a ConfigMap as a subPath volume mount will not receive ConfigMap updates.
 > https://kubernetes.io/docs/concepts/storage/volumes/#secret
 
+### Database secret created outside the chart
+
+By default the backend chart renders the secret `netzgrafikeditor-db-auth` from `NETZGRAFIKEDITOR_DB_USER`,
+`NETZGRAFIKEDITOR_DB_PASSWORD` and `NETZGRAFIKEDITOR_DB_URL` in `secret-values.yaml`. To create that secret yourself
+(by hand, by External Secrets Operator, ...), name it in `existingSecret` (as in Bitnami charts) and leave the three
+values out; the chart then renders no secret:
+
+```yaml
+netzgrafik-editor-backend:
+  existingSecret: netzgrafikeditor-db-auth
+```
+
+The chart doesn't read the secret itself: the backend gets the variables through the `secretKeyRef`s in `extraEnv`,
+so they must name the same secret. It must exist in the release's namespace before the backend starts, with the same
+keys:
+
+```shell
+kubectl -n ${namespace} create secret generic netzgrafikeditor-db-auth \
+  --from-literal=NETZGRAFIKEDITOR_DB_USER=<user> \
+  --from-literal=NETZGRAFIKEDITOR_DB_URL=jdbc:postgresql://<host>:5432/<db> \
+  --from-file=NETZGRAFIKEDITOR_DB_PASSWORD=<file with the password>
+```
+
+Setting `existingSecret` on an existing release makes `helm upgrade` delete the rendered secret: create
+your own one right after the upgrade, or keep the old one with `kubectl annotate secret netzgrafikeditor-db-auth
+helm.sh/resource-policy=keep` before it.
+
 ### Preview k8s definitions
 
 ```
