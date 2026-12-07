@@ -101,6 +101,13 @@ tolerations: [ ]
 affinity: { }
 
 applicationYaml: configs/application.yaml
+
+# Name of a secret created outside the chart (by hand, External Secrets Operator, ...) with the keys
+# NETZGRAFIKEDITOR_DB_USER, NETZGRAFIKEDITOR_DB_PASSWORD and NETZGRAFIKEDITOR_DB_URL; the chart then renders no secret.
+# Empty: the chart renders `netzgrafikeditor-db-auth` from the three values above.
+# The chart doesn't read the secret itself: the backend gets the variables through `secretKeyRef`s in `extraEnv`,
+# which must name the same secret; the render fails unless `extraEnv` reads all three keys from it.
+existingSecret: ""
   
 extraEnv:
   - name: JAVA_TOOL_OPTIONS

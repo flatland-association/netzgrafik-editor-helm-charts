@@ -27,7 +27,7 @@ endpoints:
 
 logging:
   level:
-    org.springframework: TRACE
+    org.springframework: INFO
 
 auth:
   audience:
