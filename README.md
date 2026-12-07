@@ -79,8 +79,10 @@ netzgrafik-editor-backend:
 ```
 
 The chart doesn't read the secret itself: the backend gets the variables through the `secretKeyRef`s in `extraEnv`,
-so they must name the same secret. It must exist in the release's namespace before the backend starts, with the same
-keys:
+so they must name the same secret. The render fails unless `extraEnv` has all three `NETZGRAFIKEDITOR_DB_*` variables,
+each with `valueFrom.secretKeyRef.name` set to `existingSecret`; otherwise an upgrade would delete
+`netzgrafikeditor-db-auth` while the pods still read it. The secret must exist in the release's namespace before the
+backend starts, with the same keys:
 
 ```shell
 kubectl -n ${namespace} create secret generic netzgrafikeditor-db-auth \
