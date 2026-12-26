@@ -73,6 +73,11 @@ autoscaling:
   targetCPUUtilizationPercentage: 80
   # targetMemoryUtilizationPercentage: 80
 
+## Init containers on the output Deployment definition, run before the backend starts (none by default), e.g. one
+## that copies a Java agent into an emptyDir volume shared with the backend (add the volume to volumes, its mount to
+## volumeMounts and -javaagent to JAVA_TOOL_OPTIONS in extraEnv).
+initContainers: [ ]
+
 ## Additional volumes on the output Deployment definition.
 volumes:
   - configMap:
